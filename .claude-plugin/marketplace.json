@@ -1,0 +1,13 @@
+{
+  "name": "magento-skills",
+  "owner": {
+    "name": "Yuriy Akishin"
+  },
+  "plugins": [
+    {
+      "name": "magento-skills",
+      "source": "./",
+      "description": "Skills for Magento 2 module development: workflow, code rules, known traps, interface design, security, audit and refactoring, tests and release."
+    }
+  ]
+}

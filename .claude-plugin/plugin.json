@@ -1,0 +1,12 @@
+{
+  "name": "magento-skills",
+  "version": "1.0.0",
+  "description": "Skills for Magento 2 module development: workflow, code rules, known traps, interface design, security, audit and refactoring, tests and release.",
+  "author": {
+    "name": "Yuriy Akishin"
+  },
+  "homepage": "https://github.com/yuriyakishin/claude-magento-skills",
+  "repository": "https://github.com/yuriyakishin/claude-magento-skills",
+  "license": "MIT",
+  "keywords": ["magento", "magento2", "php", "skills"]
+}
