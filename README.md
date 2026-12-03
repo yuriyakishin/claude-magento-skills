@@ -1,4 +1,4 @@
-# claude-magento-skills
+# Magento 2 Skills for Claude Code
 
 A [Claude Code](https://claude.com/claude-code) plugin with skills for developing Magento 2 modules.
 
