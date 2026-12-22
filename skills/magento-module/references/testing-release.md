@@ -38,7 +38,7 @@ but warn the user if they did not ask for it.
 
 ## Review
 
-If the project has a code-review agent — run it on the changed files before committing.
+Run the `magento-reviewer` agent (or the project's own code-review agent) on the changed files before committing.
 Check its suggested fixes against Magento core before applying them (the agent may
 suggest "let it throw" where that is worse — see mview in gotchas.md).
 

@@ -22,6 +22,24 @@ Do not take the advice "just let it throw" on faith — check the loop in core.
 Right way: call `setStoreId()` **before** `addFieldToFilter()` on EAV attributes —
 the store-level join uses the store ID at the moment the filter is added.
 
+## Catalog data (EAV, store scope)
+
+**Saving an empty value deletes it — in every store view.**
+Symptom: an "update" with an empty or whitespace-only string removes the stored attribute value;
+for categories it disappears from all store views, not only the one being edited.
+Cause: core treats `''` as empty for varchar/text and `AbstractEntity::saveAttribute()` then runs a
+DELETE. The category resource's value row is not keyed by `store_id` (only the product resource adds
+it), so the DELETE hits every store. `trim()` does not remove U+00A0/U+3000, so a "non-empty" check
+before normalizing lets them through; `preg_replace('/\s+/u', ' ', ...)` does remove them.
+Right way: normalize first, then reject empty values; never pass user input to `saveAttribute()` without
+that check.
+
+**A "store view" write changes the whole website or every store.**
+Cause: merchants can switch an attribute's scope to Website or Global in the admin. `_saveAttributeValue()`
+then writes one row per store view of the website, or store 0.
+Right way: before a store-view write, check `$resource->getAttribute($code)->isScopeStore()` and refuse
+(or say what scope was actually written). In single-store mode core always writes store 0.
+
 ## UI components, blocks and Knockout
 
 **The template does not load, the component is silently empty.**
@@ -39,6 +57,18 @@ Cause: an `xsi:type="object"` layout argument is fetched via `ObjectManager::get
 (`View\Layout\Argument\Interpreter\DataObject`) — one instance for the whole request; a value
 stored in a property on the first call is seen by every block.
 Right way: a stateless ViewModel, everything it needs passed as method arguments.
+
+**A block moved in layout silently disappears.**
+Symptom: after `<move element="x" destination="y" as="alias"/>` the moved block is not on the page; no error, no log.
+The same happens to a new block declared with `as="..."` when its parent already has a child with that alias.
+Cause: with an alias, `View\Layout\GeneratorPool::moveElementInStructure()` calls `unsetChild($element, $alias)`,
+which treats the element as the *parent*, so the old parent link is not removed; attaching to the new parent fails
+and the block is left without a parent.
+Right way: do not take an alias that is already in use. When a core template prints only named children
+(`getChildHtml('order_info')`) and has no spot for yours, add an `afterToHtml` plugin on that core block that
+prepends/appends your block's HTML — only when `getNameInLayout()` matches and the layout has your block,
+so other pages using the same block class stay untouched. Check the result in the generated structure
+(`$layout->getParentName('name')`), not in the merged XML.
 
 **"Clear ui_bookmark"** is a common false lead: a bookmark stores columns/filters/paging,
 not the list of components. Read the saved `config` first, then decide.
@@ -155,6 +185,15 @@ $om->get(\Magento\Framework\App\State::class)->setAreaCode('adminhtml');
 $component = $om->get(\Magento\Framework\View\Element\UiComponentFactory::class)->create('listing_name');
 $component->prepare();
 ```
+
+Notes for such scripts:
+- `setAreaCode()` does not load the area's `di.xml`, so its plugins do not run. Add
+  `$om->configure($om->get(\Magento\Framework\ObjectManager\ConfigLoaderInterface::class)->load('adminhtml'));`
+- If `generated/metadata/` exists (after `setup:di:compile`), Magento reads the compiled DI config even in
+  developer mode: a **new** plugin or preference does nothing until `bin/magento setup:di:compile` is run again.
+- A bare layout has no page layout, so containers like `content` do not exist. To check block order, add a stand-in
+  first: `$layout->getUpdate()->addUpdate('<container name="root"><container name="content"/></container>');`,
+  then `load(['your_handle'])`, `generateXml()`, `generateElements()` and read `getChildNames('content')`.
 
 The script is read-only: it writes nothing to the DB and creates no admin users or test entities
 unless the user has allowed it.

@@ -37,7 +37,8 @@ Before writing any code, read `references/code-rules.md`.
 For code that touches login, accounts, tokens, money, files or anonymous endpoints —
 and for any review or audit — go through `references/security.md`.
 When writing plugins, indexers, UI components, blocks and ViewModels, shipping/payment
-methods or data import — check `references/gotchas.md`: these are traps that have already bitten.
+methods, data import, or code that reads/writes catalog attributes outside the admin area —
+check `references/gotchas.md`: these are traps that have already bitten.
 
 ## Do not start without
 
@@ -74,6 +75,8 @@ methods or data import — check `references/gotchas.md`: these are traps that h
 - Code comments — **English only**, short, about constraints and the non-obvious "why";
   no development history, dates, decisions or AI mentions.
 - Casts without a space: `(int)$x`.
+- Class names short via `use` everywhere, PHPDoc included (`@throws LocalizedException`); fully qualified only
+  in `Api/` interface `@param`/`@return` and in `.phtml` `@var`.
 
 ## Where module knowledge lives
 

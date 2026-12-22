@@ -1,0 +1,17 @@
+{
+  "description": "Reminds Claude about risky Magento patterns in code it has just written to .php/.phtml files. Never blocks an edit.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "php \"${CLAUDE_PLUGIN_ROOT}/hooks/check-patterns.php\" || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -41,7 +41,7 @@ stop, say so, and switch to the heavier path.
 7. **Plan** in `docs/plans/YYYY-MM-DD-<topic>-plan.md`: stages → tasks of 1–3 files each,
    each with what to do, how to verify (test/command), and the definition of done.
 8. **Implementation in stages.** After each stage: tests, `php -l`, `setup:di:compile`,
-   review by a code-review agent (if the project has one) — then the user commits.
+   review by the `magento-reviewer` agent (or the project's own code-review agent) — then the user commits.
 
 ## 3. How to present questions and design
 

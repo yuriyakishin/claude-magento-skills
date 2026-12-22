@@ -145,6 +145,14 @@ in its own repository. The main module must not reference Hyvä/Magewire classes
   `@param TypeHint $name` for each parameter, `@return TypeHint` (an explanation may follow the type:
   `@return Result|bool false hides the carrier`). `mixed` — only if it really is anything.
   `@throws` — one per checked exception. API interfaces (`Api/*Interface.php`) — strictly.
+- Class names in PHPDoc (`@param`, `@return`, `@throws`, `@var`, array shapes) and in code — **short, with a `use`
+  import**, the same way in every file: `use Magento\Framework\Exception\LocalizedException;` +
+  `@throws LocalizedException`, not `@throws \Magento\Framework\Exception\LocalizedException`. Add the `use` even
+  when the class appears only in a docblock. Exceptions:
+  - service contracts (`Api/*Interface.php`, `Api/Data/*Interface.php`): `@param`/`@return` types fully qualified,
+    as in core — web API and code generation read them;
+  - `.phtml` templates (no namespace): `@var \Magento\Framework\View\Element\Template $block`;
+  - global PHP classes stay as they are: `\Exception`, `\Throwable`, `\DateTime`.
 - Write about constraints and the non-obvious "why" ("API returns at most 500 rows per page"),
   do not retell the code.
 - No development history ("fixed", "previously", dates, "decided to"), no mentions of
